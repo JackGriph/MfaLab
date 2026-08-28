@@ -35,12 +35,14 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
         options.SignIn.RequireConfirmedAccount = false;
         options.Stores.SchemaVersion = IdentitySchemaVersions.Version3;
 
-        // TODO steg 7: aktivera kontolåsning här. Samma options-objekt som i
-        // uppgiftstexten, även om vi registrerar Identity med AddIdentityCore
-        // i stället för AddIdentity.
-        // options.Lockout.MaxFailedAccessAttempts = 5;
-        // options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
-        // options.Lockout.AllowedForNewUsers = true;
+        // Kontolåsning. Fem misslyckade lösenordsförsök låser kontot i 15
+        // minuter, vilket gör online-brute force meningslös utan att en
+        // angripare enkelt kan stänga ute en riktig användare permanent.
+        // AllowedForNewUsers gör att låsningen gäller från första inloggningen
+        // och inte bara för konton som redan hunnit misslyckas en gång.
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        options.Lockout.AllowedForNewUsers = true;
     })
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddSignInManager()
